@@ -1,0 +1,71 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "VMC Brofer",
+        "description": "Sign in with your Brofer Cloud account.",
+        "data": {
+          "username": "Email",
+          "password": "Password",
+          "access_token": "Device access token",
+          "device_id": "Device ID"
+        },
+        "data_description": {
+          "username": "The email address for your Brofer Cloud account.",
+          "access_token": "The device-specific access token from the Brofer app.",
+          "device_id": "The bridge/device identifier from the Brofer app."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "Please re-enter your Brofer Cloud password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid authentication",
+      "cannot_connect": "Failed to connect",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This device is already configured",
+      "reauth_successful": "Re-authentication was successful"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      },
+      "filter_dirty": {
+        "name": "Filter dirty"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      }
+    },
+    "select": {
+      "ventilation_speed": {
+        "name": "Ventilation speed",
+        "state": {
+          "away": "Away",
+          "home": "Home",
+          "boost": "Boost",
+          "party": "Party"
+        }
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "name": "Indoor temperature"
+      },
+      "outdoor_temperature": {
+        "name": "Outdoor temperature"
+      }
+    }
+  }
+}
