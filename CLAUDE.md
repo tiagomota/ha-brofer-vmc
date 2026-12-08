@@ -19,7 +19,7 @@ custom_components/vmc_brofer/
   diagnostics.py       redacted diagnostics
   binary_sensor.py     online (connectivity), filter_dirty (problem)
   sensor.py            indoor_temperature, outdoor_temperature
-  select.py            ventilation_speed (away / home / boost / party)
+  select.py            ventilation_speed (away / home / timer / party)
   icons.json           entity icons
   brand/               icon and logo shown by Home Assistant and the Marketplace
   translations/

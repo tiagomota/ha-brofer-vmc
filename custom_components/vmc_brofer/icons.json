@@ -11,7 +11,7 @@
         "state": {
           "away": "mdi:fan-speed-1",
           "home": "mdi:fan-speed-2",
-          "boost": "mdi:fan-speed-3",
+          "timer": "mdi:fan-clock",
           "party": "mdi:fan-plus"
         }
       }

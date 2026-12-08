@@ -63,7 +63,7 @@
         "state": {
           "away": "Away",
           "home": "Home",
-          "boost": "Boost",
+          "timer": "Timer",
           "party": "Party"
         }
       }

@@ -45,7 +45,7 @@ Each configured device exposes the following entities:
 
 | Entity | Type | Description |
 |---|---|---|
-| Ventilation speed | Select | Set the ventilation mode: Away / Home / Boost / Party |
+| Ventilation speed | Select | Set the ventilation mode: Away / Home / Timer / Party (Timer runs a temporary boost that reverts to the previous mode) |
 | Indoor temperature | Sensor | Indoor temperature in °C |
 | Outdoor temperature | Sensor | Outdoor temperature in °C |
 | Online | Binary sensor (diagnostic) | Whether the VMC unit is reachable |

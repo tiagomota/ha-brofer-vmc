@@ -37,10 +37,10 @@ async def test_select_is_optimistic_then_confirms(
 ) -> None:
     polls = mock_client.get_state.await_count
 
-    await select(hass, "boost")
+    await select(hass, "timer")
 
-    mock_client.set_ventilation_speed.assert_awaited_once_with("dev1", "boost")
-    assert hass.states.get(ENTITY_ID).state == "boost"
+    mock_client.set_ventilation_speed.assert_awaited_once_with("dev1", "timer")
+    assert hass.states.get(ENTITY_ID).state == "timer"
     assert mock_client.get_state.await_count == polls
 
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=4))
@@ -56,7 +56,7 @@ async def test_select_error_keeps_state(hass: HomeAssistant, mock_client: AsyncM
     mock_client.set_ventilation_speed.side_effect = BroferConnectionError("down")
 
     with pytest.raises(HomeAssistantError) as exc_info:
-        await select(hass, "boost")
+        await select(hass, "timer")
 
     assert exc_info.value.translation_key == "set_speed_failed"
     assert hass.states.get(ENTITY_ID).state == "home"
