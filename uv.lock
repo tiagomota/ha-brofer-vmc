@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.14.2"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -1195,7 +1195,7 @@ wheels = [
 
 [[package]]
 name = "ha-vmc-brofer"
-version = "0.2.0"
+version = "0.3.0"
 source = { virtual = "." }
 
 [package.dev-dependencies]
@@ -1211,7 +1211,7 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "mypy", specifier = ">=2.4.1" },
-    { name = "pybrofer", specifier = "==0.2.0" },
+    { name = "pybrofer", specifier = "==0.3.0" },
     { name = "pytest-homeassistant-custom-component", specifier = "==0.13.375" },
     { name = "ruff", specifier = ">=0.17.6" },
 ]
@@ -2210,14 +2210,14 @@ wheels = [
 
 [[package]]
 name = "pybrofer"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/dd/83/61df7dabc2afffec496fe58083c09b210c5e1a5b1a45592dcac557725ee5/pybrofer-0.2.0.tar.gz", hash = "sha256:6838c5c89b472ce50718169131718d3a296fd186ae307272ee230a8ba37e5714", size = 6428, upload-time = "2026-12-08T14:07:47.556Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/76/c1/5da8588b23a11321712aa9ae13c9958bac6c8291a78faf42a97963a9fd44/pybrofer-0.3.0.tar.gz", hash = "sha256:e7dc7d118fb07e2dd565842f46ed86ec37475c2fdd2d26417d24afd5f5ec0e86", size = 6455, upload-time = "2026-12-08T21:21:06.895Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/53/1f/98ac82ea15940e6f5b55dc0b01c46e984890428d2cefecb080ed9d545de1/pybrofer-0.2.0-py3-none-any.whl", hash = "sha256:a42456cbf5a6edc014d8665eb321c85e380c69f48a4c5ad9543f07b402d70ac9", size = 7528, upload-time = "2026-12-08T14:07:46.583Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/6b/3991c5c235e0b17c85884df86ecd176c2f46babdb38e1e364b916916d820/pybrofer-0.3.0-py3-none-any.whl", hash = "sha256:b8a2646975fcd35469f3ea366378f9d3075c92ebf15736f61c8731b3ba3e5499", size = 7579, upload-time = "2026-12-08T21:21:05.73Z" },
 ]
 
 [[package]]
