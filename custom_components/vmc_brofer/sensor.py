@@ -2,66 +2,67 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import dataclass
+
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
+    SensorEntityDescription,
     SensorStateClass,
 )
 from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from pybrofer import VMCState
 
-from .coordinator import BroferVMCCoordinator
+from .coordinator import BroferVMCConfigEntry
 from .entity import BroferVMCEntity
-from .types import BroferVMCConfigEntry
+
+PARALLEL_UPDATES = 0
+
+
+@dataclass(frozen=True, kw_only=True)
+class BroferVMCSensorEntityDescription(SensorEntityDescription):
+    """Describes a VMC Brofer sensor."""
+
+    value_fn: Callable[[VMCState], float]
+
+
+SENSORS = (
+    BroferVMCSensorEntityDescription(
+        key="indoor-temperature",
+        translation_key="indoor_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        value_fn=lambda state: state.indoor_temperature,
+    ),
+    BroferVMCSensorEntityDescription(
+        key="outdoor-temperature",
+        translation_key="outdoor_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        value_fn=lambda state: state.outdoor_temperature,
+    ),
+)
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: BroferVMCConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up VMC Brofer sensors."""
-    coordinator = entry.runtime_data.coordinator
-    async_add_entities(
-        [
-            BroferVMCIndoorTemperatureSensor(coordinator),
-            BroferVMCOutdoorTemperatureSensor(coordinator),
-        ]
-    )
+    async_add_entities(BroferVMCSensor(entry.runtime_data, description) for description in SENSORS)
 
 
-class BroferVMCIndoorTemperatureSensor(BroferVMCEntity, SensorEntity):
-    """Sensor reporting the indoor temperature measured by the VMC unit."""
+class BroferVMCSensor(BroferVMCEntity, SensorEntity):
+    """Sensor reading one value from the VMC state."""
 
-    _attr_device_class = SensorDeviceClass.TEMPERATURE
-    _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
-    _attr_translation_key = "indoor_temperature"
-    _attr_icon = "mdi:home-thermometer"
-
-    def __init__(self, coordinator: BroferVMCCoordinator) -> None:
-        super().__init__(coordinator)
-        self._attr_unique_id = f"{coordinator.device_id}-indoor-temperature"
+    entity_description: BroferVMCSensorEntityDescription
 
     @property
-    def native_value(self) -> float | None:
-        return self.coordinator.data.indoor_temperature if self.coordinator.data else None
-
-
-class BroferVMCOutdoorTemperatureSensor(BroferVMCEntity, SensorEntity):
-    """Sensor reporting the outdoor temperature measured by the VMC unit."""
-
-    _attr_device_class = SensorDeviceClass.TEMPERATURE
-    _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
-    _attr_translation_key = "outdoor_temperature"
-    _attr_icon = "mdi:sun-thermometer"
-
-    def __init__(self, coordinator: BroferVMCCoordinator) -> None:
-        super().__init__(coordinator)
-        self._attr_unique_id = f"{coordinator.device_id}-outdoor-temperature"
-
-    @property
-    def native_value(self) -> float | None:
-        return self.coordinator.data.outdoor_temperature if self.coordinator.data else None
+    def native_value(self) -> float:
+        return self.entity_description.value_fn(self.coordinator.data)

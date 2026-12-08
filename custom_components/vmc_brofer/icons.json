@@ -1,0 +1,28 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "filter_dirty": {
+        "default": "mdi:air-filter"
+      }
+    },
+    "select": {
+      "ventilation_speed": {
+        "default": "mdi:fan",
+        "state": {
+          "away": "mdi:fan-speed-1",
+          "home": "mdi:fan-speed-2",
+          "boost": "mdi:fan-speed-3",
+          "party": "mdi:fan-plus"
+        }
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "default": "mdi:home-thermometer"
+      },
+      "outdoor_temperature": {
+        "default": "mdi:sun-thermometer"
+      }
+    }
+  }
+}

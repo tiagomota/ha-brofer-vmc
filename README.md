@@ -10,23 +10,19 @@ Controls and monitors your VMC Brofer unit through the Brofer Cloud API.
 
 ## Requirements
 
-- Home Assistant 2025.1.0 or newer
+- Home Assistant 2026.10.0 or newer
 - A Brofer Cloud account (set up via the Brofer app)
 - Your device access token and device ID (from the Brofer app)
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-### Via HACS (recommended)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=tiagomota&repository=ha-vmc-brofer&category=integration)
 
-1. Open HACS in Home Assistant.
-2. Go to **Integrations** → **⋮** → **Custom repositories**.
-3. Add `https://github.com/tiagomota/ha-vmc-brofer` as an **Integration**.
-4. Search for **VMC Brofer** and install it.
-5. Restart Home Assistant.
+Use the button above, or open the **Marketplace** in Home Assistant and add `https://github.com/tiagomota/ha-vmc-brofer` as a custom repository of type **Integration**, then install **VMC Brofer**.
 
-### Manual
-
-Copy the `custom_components/brofer_vmc` directory into your `<config>/custom_components/` folder and restart Home Assistant.
+To install manually, copy `custom_components/vmc_brofer` into your `<config>/custom_components/` folder and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
@@ -41,7 +37,7 @@ You will be asked for:
 | **Device access token** | The device-specific token from the Brofer app |
 | **Device ID** | The bridge/device identifier from the Brofer app |
 
-The integration validates credentials and fetches the initial device state during setup. If authentication fails later, Home Assistant will prompt you to re-enter your password.
+The integration validates credentials and fetches the initial device state during setup. If Brofer Cloud rejects the credentials later, Home Assistant asks you to re-enter your password. To change the email, password or device access token, use **Reconfigure** on the integration.
 
 ## Entities
 
@@ -52,11 +48,10 @@ Each configured device exposes the following entities:
 | Ventilation speed | Select | Set the ventilation mode: Away / Home / Boost / Party |
 | Indoor temperature | Sensor | Indoor temperature in °C |
 | Outdoor temperature | Sensor | Outdoor temperature in °C |
-| Online | Binary sensor | Whether the VMC bridge is reachable |
-| Filter dirty | Binary sensor | Turns on when the filter needs replacement |
-| Refresh | Button | Triggers an immediate state refresh |
+| Online | Binary sensor (diagnostic) | Whether the VMC unit is reachable |
+| Filter dirty | Binary sensor (diagnostic) | Turns on when the filter needs replacement |
 
-State is polled every 2 minutes. After changing ventilation speed, the integration waits 3 seconds before re-polling to give the device time to apply the change.
+State is polled every 2 minutes. To refresh on demand, call the `homeassistant.update_entity` action on any of its entities. A ventilation speed change shows immediately and is confirmed by a re-poll 3 seconds later. While Brofer Cloud reports the unit offline, all entities except Online are unavailable.
 
 ## License
 

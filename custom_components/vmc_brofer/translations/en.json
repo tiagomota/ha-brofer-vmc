@@ -12,15 +12,30 @@
         },
         "data_description": {
           "username": "The email address for your Brofer Cloud account.",
+          "password": "The password for your Brofer Cloud account.",
           "access_token": "The device-specific access token from the Brofer app.",
           "device_id": "The bridge/device identifier from the Brofer app."
         }
       },
       "reauth_confirm": {
         "title": "Re-authenticate",
-        "description": "Please re-enter your Brofer Cloud password.",
+        "description": "Brofer Cloud rejected the stored credentials. Re-enter your password. If the device access token changed, use Reconfigure instead.",
         "data": {
           "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure VMC Brofer",
+        "description": "Update your Brofer Cloud credentials or the device access token.",
+        "data": {
+          "username": "Email",
+          "password": "Password",
+          "access_token": "Device access token"
+        },
+        "data_description": {
+          "username": "The email address for your Brofer Cloud account.",
+          "password": "The password for your Brofer Cloud account.",
+          "access_token": "The device-specific access token from the Brofer app."
         }
       }
     },
@@ -30,8 +45,7 @@
       "unknown": "Unexpected error"
     },
     "abort": {
-      "already_configured": "This device is already configured",
-      "reauth_successful": "Re-authentication was successful"
+      "already_configured": "This device is already configured"
     }
   },
   "entity": {
@@ -41,11 +55,6 @@
       },
       "filter_dirty": {
         "name": "Filter dirty"
-      }
-    },
-    "button": {
-      "refresh": {
-        "name": "Refresh"
       }
     },
     "select": {
@@ -66,6 +75,20 @@
       "outdoor_temperature": {
         "name": "Outdoor temperature"
       }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Brofer Cloud rejected the credentials."
+    },
+    "cannot_connect": {
+      "message": "Cannot reach Brofer Cloud: {error}"
+    },
+    "api_error": {
+      "message": "Brofer Cloud returned an error: {error}"
+    },
+    "set_speed_failed": {
+      "message": "Failed to set the ventilation speed: {error}"
     }
   }
 }

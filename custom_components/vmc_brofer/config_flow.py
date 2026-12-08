@@ -3,33 +3,36 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from typing import Any
 
-import voluptuous as vol
+import probatio
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
+from homeassistant.const import CONF_ACCESS_TOKEN, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from pybrofer import BroferClient, authenticate
-from pybrofer.exceptions import BroferAuthError, BroferConnectionError
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
+from pybrofer import BroferAuthError, BroferClient, BroferError
 
-from .const import BASE_URL, CONF_ACCESS_TOKEN, CONF_DEVICE_ID, DOMAIN
+from .const import CONF_DEVICE_ID, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
-USER_SCHEMA = vol.Schema(
-    {
-        vol.Required(CONF_USERNAME): str,
-        vol.Required(CONF_PASSWORD): str,
-        vol.Required(CONF_ACCESS_TOKEN): str,
-        vol.Required(CONF_DEVICE_ID): str,
-    }
-)
+_PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+_EMAIL = TextSelector(TextSelectorConfig(type=TextSelectorType.EMAIL, autocomplete="username"))
 
-REAUTH_SCHEMA = vol.Schema(
+CREDENTIALS_SCHEMA = probatio.Schema(
     {
-        vol.Required(CONF_PASSWORD): str,
+        probatio.Required(CONF_USERNAME): _EMAIL,
+        probatio.Required(CONF_PASSWORD): _PASSWORD,
+        probatio.Required(CONF_ACCESS_TOKEN): _PASSWORD,
     }
 )
+USER_SCHEMA = CREDENTIALS_SCHEMA.extend({probatio.Required(CONF_DEVICE_ID): str})
+REAUTH_SCHEMA = probatio.Schema({probatio.Required(CONF_PASSWORD): _PASSWORD})
 
 
 class BroferVMCConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -37,80 +40,71 @@ class BroferVMCConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def _async_validate(self, data: Mapping[str, Any]) -> dict[str, str]:
+        """Log in and read the device state; return form errors, if any."""
+        client = BroferClient(
+            async_get_clientsession(self.hass),
+            data[CONF_USERNAME],
+            data[CONF_PASSWORD],
+            data[CONF_ACCESS_TOKEN],
+        )
+        try:
+            await client.get_state(data[CONF_DEVICE_ID])
+        except BroferAuthError:
+            return {"base": "invalid_auth"}
+        except BroferError:
+            return {"base": "cannot_connect"}
+        except Exception:
+            _LOGGER.exception("Unexpected error while validating credentials")
+            return {"base": "unknown"}
+        return {}
+
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the initial setup step."""
         errors: dict[str, str] = {}
-
         if user_input is not None:
-            username = user_input[CONF_USERNAME]
-            password = user_input[CONF_PASSWORD]
-            access_token = user_input[CONF_ACCESS_TOKEN]
-            device_id = user_input[CONF_DEVICE_ID]
-
-            try:
-                session = async_get_clientsession(self.hass)
-                token = await authenticate(session, BASE_URL, username, password, access_token)
-                client = BroferClient(session, token)
-                await client.get_state(device_id)
-            except BroferAuthError:
-                errors["base"] = "invalid_auth"
-            except BroferConnectionError:
-                errors["base"] = "cannot_connect"
-            except Exception:
-                _LOGGER.exception("Unexpected error during setup")
-                errors["base"] = "unknown"
-            else:
-                await self.async_set_unique_id(device_id)
-                self._abort_if_unique_id_configured()
+            await self.async_set_unique_id(user_input[CONF_DEVICE_ID])
+            self._abort_if_unique_id_configured()
+            if not (errors := await self._async_validate(user_input)):
                 return self.async_create_entry(
-                    title=f"VMC Brofer ({device_id})",
-                    data=user_input,
+                    title=f"VMC Brofer ({user_input[CONF_DEVICE_ID]})", data=user_input
                 )
-
         return self.async_show_form(
             step_id="user",
-            data_schema=USER_SCHEMA,
+            data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, user_input),
             errors=errors,
         )
 
-    async def async_step_reauth(
-        self, entry_data: dict[str, Any]
-    ) -> ConfigFlowResult:
-        """Handle reauth triggered by expired/invalid credentials."""
+    async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
+        """Handle reauth triggered by rejected credentials."""
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Handle the reauth confirmation step."""
+        """Ask for the password again."""
         errors: dict[str, str] = {}
-
         if user_input is not None:
-            reauth_entry = self._get_reauth_entry()
-            username = reauth_entry.data[CONF_USERNAME]
-            access_token = reauth_entry.data[CONF_ACCESS_TOKEN]
-            password = user_input[CONF_PASSWORD]
-
-            try:
-                session = async_get_clientsession(self.hass)
-                await authenticate(session, BASE_URL, username, password, access_token)
-            except BroferAuthError:
-                errors["base"] = "invalid_auth"
-            except BroferConnectionError:
-                errors["base"] = "cannot_connect"
-            except Exception:
-                _LOGGER.exception("Unexpected error during reauth")
-                errors["base"] = "unknown"
-            else:
-                return self.async_update_reload_and_abort(
-                    reauth_entry,
-                    data={**reauth_entry.data, CONF_PASSWORD: password},
-                )
-
+            entry = self._get_reauth_entry()
+            if not (errors := await self._async_validate({**entry.data, **user_input})):
+                return self.async_update_reload_and_abort(entry, data_updates=user_input)
         return self.async_show_form(
-            step_id="reauth_confirm",
-            data_schema=REAUTH_SCHEMA,
+            step_id="reauth_confirm", data_schema=REAUTH_SCHEMA, errors=errors
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the account credentials or the device access token."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if not (errors := await self._async_validate({**entry.data, **user_input})):
+                return self.async_update_reload_and_abort(entry, data_updates=user_input)
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(
+                CREDENTIALS_SCHEMA, user_input or {CONF_USERNAME: entry.data[CONF_USERNAME]}
+            ),
             errors=errors,
         )
